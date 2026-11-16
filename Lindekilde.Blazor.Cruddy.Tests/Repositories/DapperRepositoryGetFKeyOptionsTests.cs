@@ -21,7 +21,7 @@ public class DapperRepositoryGetFKeyOptionsTests
         var connection = new FakeDbConnection();
         var info = new FKeyInfo("CountryId", "dbo.Countries", "Id", "Name");
 
-        await CreateRepo(connection).GetFKeyOptionsAsync(info);
+        await CreateRepo(connection).GetFKeyOptionsAsync(info, TestContext.Current.CancellationToken);
 
         var command = Assert.Single(connection.Commands);
         Assert.Equal("Reader", command.Kind);
@@ -34,7 +34,7 @@ public class DapperRepositoryGetFKeyOptionsTests
         var connection = new FakeDbConnection();
         var info = new FKeyInfo("FK", "sales.Customers", "CustomerId", "CustomerName");
 
-        await CreateRepo(connection).GetFKeyOptionsAsync(info);
+        await CreateRepo(connection).GetFKeyOptionsAsync(info, TestContext.Current.CancellationToken);
 
         Assert.Equal(
             "SELECT CustomerId AS Id, CustomerName AS Display FROM sales.Customers ORDER BY CustomerName",
@@ -47,7 +47,7 @@ public class DapperRepositoryGetFKeyOptionsTests
         var connection = new FakeDbConnection();
         var repo = new DapperRepository(connection, "other", "OtherTable", "OtherKey");
 
-        await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.Countries", "Id", "Name"));
+        await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.Countries", "Id", "Name"), TestContext.Current.CancellationToken);
 
         var sql = connection.Commands[0].Sql;
         Assert.DoesNotContain("other.", sql);
@@ -60,7 +60,7 @@ public class DapperRepositoryGetFKeyOptionsTests
     {
         var connection = new FakeDbConnection();
 
-        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"));
+        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"), TestContext.Current.CancellationToken);
 
         Assert.NotNull(result);
         Assert.Empty(result);
@@ -72,7 +72,7 @@ public class DapperRepositoryGetFKeyOptionsTests
         var connection = new FakeDbConnection();
         connection.Rows.Add(Row(1, "Denmark"));
 
-        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"));
+        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"), TestContext.Current.CancellationToken);
 
         var option = Assert.Single(result);
         Assert.Equal(1, option.Id);
@@ -87,7 +87,7 @@ public class DapperRepositoryGetFKeyOptionsTests
         connection.Rows.Add(Row(1, "Beta"));
         connection.Rows.Add(Row(2, "Gamma"));
 
-        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"));
+        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"), TestContext.Current.CancellationToken);
 
         Assert.Equal(3, result.Count);
         Assert.Equal(["Alpha", "Beta", "Gamma"], result.Select(o => o.Display));
@@ -101,7 +101,7 @@ public class DapperRepositoryGetFKeyOptionsTests
         connection.Rows.Add(Row(1, null));
         connection.Rows.Add(Row(2, "Two"));
 
-        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"));
+        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"), TestContext.Current.CancellationToken);
 
         Assert.Null(result[0].Display);
         Assert.Equal("Two", result[1].Display);
@@ -114,7 +114,7 @@ public class DapperRepositoryGetFKeyOptionsTests
         var connection = new FakeDbConnection();
         connection.Rows.Add(Row(id, "Guid row"));
 
-        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"));
+        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"), TestContext.Current.CancellationToken);
 
         Assert.Equal(id, Assert.Single(result).Id);
     }
@@ -126,7 +126,7 @@ public class DapperRepositoryGetFKeyOptionsTests
         connection.Rows.Add(Row("DK", "Denmark"));
         connection.Rows.Add(Row("SE", "Sweden"));
 
-        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Code", "Name"));
+        var result = await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Code", "Name"), TestContext.Current.CancellationToken);
 
         Assert.Equal(["DK", "SE"], result.Select(o => (string)o.Id!));
     }
@@ -139,8 +139,8 @@ public class DapperRepositoryGetFKeyOptionsTests
         var repo = CreateRepo(connection);
         var info = new FKeyInfo("FK", "dbo.T", "Id", "Name");
 
-        var first = await repo.GetFKeyOptionsAsync(info);
-        var second = await repo.GetFKeyOptionsAsync(info);
+        var first = await repo.GetFKeyOptionsAsync(info, TestContext.Current.CancellationToken);
+        var second = await repo.GetFKeyOptionsAsync(info, TestContext.Current.CancellationToken);
 
         Assert.NotSame(first, second);
         Assert.Equal(2, connection.Commands.Count);
@@ -151,7 +151,7 @@ public class DapperRepositoryGetFKeyOptionsTests
     {
         var connection = new FakeDbConnection();
 
-        await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"));
+        await CreateRepo(connection).GetFKeyOptionsAsync(new FKeyInfo("FK", "dbo.T", "Id", "Name"), TestContext.Current.CancellationToken);
 
         Assert.Empty(connection.Commands[0].Parameters);
     }

@@ -90,10 +90,10 @@ public class DapperRepositorySynchronizationContextTests
 
         try
         {
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             Assert.False(worker.IsCompleted);
             gate.SetResult();
-            var result = await worker.WaitAsync(TimeSpan.FromSeconds(5));
+            var result = await worker.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             Assert.Equal(operation == "AddFallback" ? 2 : 1, connection.Commands.Count);
             if (operation is "Add" or "Delete") Assert.Equal(42, result);
             if (operation is "Update" or "AddFallback") Assert.Equal(1, result);
@@ -131,14 +131,14 @@ public class DapperRepositorySynchronizationContextTests
             {
                 SynchronizationContext.SetSynchronizationContext(null);
             }
-        });
+        }, TestContext.Current.CancellationToken);
 
         try
         {
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             Assert.False(worker.IsCompleted);
             gate.SetResult();
-            await worker.WaitAsync(TimeSpan.FromSeconds(5));
+            await worker.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             Assert.Equal("Id", component.KeyColumn);
             Assert.Equal("Id", Assert.Single(component.Fields).ColumnName);
             Assert.Equal("Id", Assert.Single(component.LoadedRows)["Name"]);

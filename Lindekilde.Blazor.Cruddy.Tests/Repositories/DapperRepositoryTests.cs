@@ -253,7 +253,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var columns = await CreateRepo(c, DateTimeTable).GetColumnsAsync([]);
+        var columns = await CreateRepo(c, DateTimeTable).GetColumnsAsync([], TestContext.Current.CancellationToken);
 
         Assert.Equal(
             ["Id", "DateTimeNotNull", "DateTimeNullable", "TimeSpanNotNull", "TimeSpanNullable", "TimeOnlyNotNull", "TimeOnlyNullable"],
@@ -265,7 +265,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var columns = (await CreateRepo(c, DateTimeTable).GetColumnsAsync([])).ToDictionary(f => f.ColumnName);
+        var columns = (await CreateRepo(c, DateTimeTable).GetColumnsAsync([], TestContext.Current.CancellationToken)).ToDictionary(f => f.ColumnName);
 
         Assert.Equal(typeof(int), columns["Id"].Type);
         Assert.True(columns["Id"].IsPrimaryKey);
@@ -286,7 +286,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var columns = await CreateRepo(c, AllTypesTable).GetColumnsAsync([]);
+        var columns = await CreateRepo(c, AllTypesTable).GetColumnsAsync([], TestContext.Current.CancellationToken);
 
         Assert.Equal(AllTypesFields.Length + 1, columns.Count);
         Assert.Equal("Id", columns[0].ColumnName);
@@ -309,7 +309,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var columns = await CreateRepo(c, AllTypesTable).GetColumnsAsync([]);
+        var columns = await CreateRepo(c, AllTypesTable).GetColumnsAsync([], TestContext.Current.CancellationToken);
 
         Assert.All(columns, f => Assert.Equal(f.ColumnName, f.AliasName));
     }
@@ -319,7 +319,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var columns = await CreateRepo(c, AllTypesTable).GetColumnsAsync([]);
+        var columns = await CreateRepo(c, AllTypesTable).GetColumnsAsync([], TestContext.Current.CancellationToken);
 
         Assert.Equal(["Id"], columns.Where(f => f.IsPrimaryKey).Select(f => f.ColumnName));
     }
@@ -329,7 +329,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var columns = await CreateRepo(c, "NoSuchTable_" + Guid.NewGuid().ToString("N")).GetColumnsAsync([]);
+        var columns = await CreateRepo(c, "NoSuchTable_" + Guid.NewGuid().ToString("N")).GetColumnsAsync([], TestContext.Current.CancellationToken);
 
         Assert.Empty(columns);
     }
@@ -339,7 +339,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var columns = await new DapperRepository(c, "no_such_schema", DateTimeTable, "Id").GetColumnsAsync([]);
+        var columns = await new DapperRepository(c, "no_such_schema", DateTimeTable, "Id").GetColumnsAsync([], TestContext.Current.CancellationToken);
 
         Assert.Empty(columns);
     }
@@ -355,11 +355,11 @@ public class DapperRepositoryTests
         var id = 0;
         try
         {
-            var result = await repo.AddAsync(row, DateTimeFields);
+            var result = await repo.AddAsync(row, DateTimeFields, TestContext.Current.CancellationToken);
             id = Convert.ToInt32(result);
 
             Assert.True(id > 0);
-            AssertRowMatches(row, await repo.GetByIdAsync(id), DateTimeFields);
+            AssertRowMatches(row, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), DateTimeFields);
         }
         finally
         {
@@ -378,7 +378,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, DateTimeFields);
 
-            var stored = await repo.GetByIdAsync(id);
+            var stored = await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken);
             AssertRowMatches(row, stored, DateTimeFields);
             Assert.Null(stored!["DateTimeNullable"]);
             Assert.Null(stored["TimeSpanNullable"]);
@@ -402,7 +402,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, required);
 
-            var stored = await repo.GetByIdAsync(id);
+            var stored = await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken);
             AssertRowMatches(row, stored, required);
             Assert.Null(stored!["DateTimeNullable"]);
             Assert.Null(stored["TimeSpanNullable"]);
@@ -426,7 +426,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, DateTimeFields);
 
-            Assert.Equal(new DateTime(2020, 5, 17), (await repo.GetByIdAsync(id))!["DateTimeNotNull"]);
+            Assert.Equal(new DateTime(2020, 5, 17), (await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken))!["DateTimeNotNull"]);
         }
         finally
         {
@@ -447,7 +447,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, DateTimeFields);
 
-            var stored = (await repo.GetByIdAsync(id))!;
+            var stored = (await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken))!;
             Assert.Equal(new TimeSpan(13, 45, 30), stored["TimeOnlyNotNull"]);
             Assert.Equal(new TimeSpan(23, 59, 59), stored["TimeOnlyNullable"]);
         }
@@ -476,7 +476,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, DateTimeFields);
 
-            AssertRowMatches(row, await repo.GetByIdAsync(id), DateTimeFields);
+            AssertRowMatches(row, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), DateTimeFields);
         }
         finally
         {
@@ -515,7 +515,7 @@ public class DapperRepositoryTests
             id = await AddRowAsync(repo, row, AllTypesFields);
 
             Assert.True(id > 0);
-            AssertRowMatches(row, await repo.GetByIdAsync(id), AllTypesFields);
+            AssertRowMatches(row, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), AllTypesFields);
         }
         finally
         {
@@ -534,7 +534,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, AllTypesFields);
 
-            var stored = await repo.GetByIdAsync(id);
+            var stored = await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken);
             AssertRowMatches(row, stored, AllTypesFields);
             Assert.All(AllTypesFields.Where(f => f.IsNullable), f => Assert.Null(stored![f.AliasName]));
         }
@@ -586,7 +586,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, AllTypesFields);
 
-            AssertRowMatches(row, await repo.GetByIdAsync(id), AllTypesFields);
+            AssertRowMatches(row, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), AllTypesFields);
         }
         finally
         {
@@ -603,7 +603,7 @@ public class DapperRepositoryTests
         row.Remove("StringNotNull");
         var before = await CountRowsAsync(c, AllTypesTable);
 
-        await Assert.ThrowsAnyAsync<SqlException>(() => repo.AddAsync(row, AllTypesFields));
+        await Assert.ThrowsAnyAsync<SqlException>(() => repo.AddAsync(row, AllTypesFields, TestContext.Current.CancellationToken));
 
         Assert.Equal(before, await CountRowsAsync(c, AllTypesTable));
     }
@@ -613,7 +613,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() => CreateRepo(c, DateTimeTable).AddAsync(null!, DateTimeFields));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => CreateRepo(c, DateTimeTable).AddAsync(null!, DateTimeFields, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -622,7 +622,7 @@ public class DapperRepositoryTests
         await using var c = await OpenConnectionAsync();
         var before = await CountRowsAsync(c, DateTimeTable);
 
-        var result = await CreateRepo(c, DateTimeTable).AddAsync(DateTimeRow(true), []);
+        var result = await CreateRepo(c, DateTimeTable).AddAsync(DateTimeRow(true), [], TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result);
         Assert.Equal(before, await CountRowsAsync(c, DateTimeTable));
@@ -641,7 +641,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, DateTimeFields);
 
-            var stored = await repo.GetByIdAsync(id);
+            var stored = await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken);
 
             Assert.NotNull(stored);
             Assert.Equal(DateTimeFields.Length + 1, stored.Count);
@@ -664,7 +664,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, DateTimeRow(true), DateTimeFields);
 
-            var stored = (await repo.GetByIdAsync(id))!;
+            var stored = (await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken))!;
 
             Assert.Equal(stored["DateTimeNotNull"], stored["DATETIMENOTNULL"]);
             Assert.True(stored.ContainsKey("id"));
@@ -685,7 +685,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, DateTimeRow(true), DateTimeFields);
 
-            var stored = await repo.GetByIdAsync(id, "Id, TimeSpanNotNull");
+            var stored = await repo.GetByIdAsync(id, "Id, TimeSpanNotNull", TestContext.Current.CancellationToken);
 
             Assert.NotNull(stored);
             Assert.Equal(["Id", "TimeSpanNotNull"], stored.Keys);
@@ -702,7 +702,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        Assert.Null(await CreateRepo(c, DateTimeTable).GetByIdAsync(-1));
+        Assert.Null(await CreateRepo(c, DateTimeTable).GetByIdAsync(-1, "*", TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -713,7 +713,7 @@ public class DapperRepositoryTests
         var id = await AddRowAsync(repo, DateTimeRow(false), DateTimeFields);
         await DeleteRowAsync(c, DateTimeTable, id);
 
-        Assert.Null(await repo.GetByIdAsync(id));
+        Assert.Null(await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -729,7 +729,7 @@ public class DapperRepositoryTests
             ids.Add(await AddRowAsync(repo, first, AllTypesFields));
             ids.Add(await AddRowAsync(repo, second, AllTypesFields));
 
-            var stored = await repo.GetByIdAsync(ids[1]);
+            var stored = await repo.GetByIdAsync(ids[1], "*", TestContext.Current.CancellationToken);
 
             Assert.Equal(ids[1], stored!["Id"]);
             AssertRowMatches(second, stored, AllTypesFields);
@@ -751,7 +751,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(setup, AllTypesRow(false, guid), AllTypesFields);
 
-            var stored = await CreateRepo(c, AllTypesTable, "GuidNotNull").GetByIdAsync(guid);
+            var stored = await CreateRepo(c, AllTypesTable, "GuidNotNull").GetByIdAsync(guid, "*", TestContext.Current.CancellationToken);
 
             Assert.NotNull(stored);
             Assert.Equal(id, stored["Id"]);
@@ -778,7 +778,7 @@ public class DapperRepositoryTests
             ids.Add(await AddRowAsync(repo, first, DateTimeFields));
             ids.Add(await AddRowAsync(repo, second, DateTimeFields));
 
-            var rows = await repo.GetAllAsync($"SELECT * FROM dbo.{DateTimeTable} WHERE Id IN ({ids[0]}, {ids[1]}) ORDER BY Id DESC");
+            var rows = await repo.GetAllAsync($"SELECT * FROM dbo.{DateTimeTable} WHERE Id IN ({ids[0]}, {ids[1]}) ORDER BY Id DESC", TestContext.Current.CancellationToken);
 
             Assert.Equal(2, rows.Count);
             Assert.Equal(ids[1], rows[0]["Id"]);
@@ -803,7 +803,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, AllTypesFields);
 
-            var rows = await repo.GetAllAsync($"SELECT * FROM dbo.{AllTypesTable} WHERE Id = {id}");
+            var rows = await repo.GetAllAsync($"SELECT * FROM dbo.{AllTypesTable} WHERE Id = {id}", TestContext.Current.CancellationToken);
 
             var stored = Assert.Single(rows);
             AssertRowMatches(row, stored, AllTypesFields);
@@ -824,7 +824,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, AllTypesRow(false), AllTypesFields);
 
-            var stored = Assert.Single(await repo.GetAllAsync($"SELECT * FROM dbo.{AllTypesTable} WHERE Id = {id}"));
+            var stored = Assert.Single(await repo.GetAllAsync($"SELECT * FROM dbo.{AllTypesTable} WHERE Id = {id}", TestContext.Current.CancellationToken));
 
             Assert.All(AllTypesFields.Where(f => f.IsNullable), f => Assert.Null(stored[f.AliasName]));
         }
@@ -839,7 +839,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var rows = await CreateRepo(c, DateTimeTable).GetAllAsync($"SELECT * FROM dbo.{DateTimeTable} WHERE Id = -1");
+        var rows = await CreateRepo(c, DateTimeTable).GetAllAsync($"SELECT * FROM dbo.{DateTimeTable} WHERE Id = -1", TestContext.Current.CancellationToken);
 
         Assert.NotNull(rows);
         Assert.Empty(rows);
@@ -855,7 +855,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, DateTimeRow(true), DateTimeFields);
 
-            var stored = Assert.Single(await repo.GetAllAsync($"SELECT Id AS Key1, DateTimeNotNull AS Moment FROM dbo.{DateTimeTable} WHERE Id = {id}"));
+            var stored = Assert.Single(await repo.GetAllAsync($"SELECT Id AS Key1, DateTimeNotNull AS Moment FROM dbo.{DateTimeTable} WHERE Id = {id}", TestContext.Current.CancellationToken));
 
             Assert.Equal(["Key1", "Moment"], stored.Keys);
             Assert.Equal(new DateTime(2021, 3, 4, 5, 6, 7), stored["moment"]);
@@ -873,7 +873,7 @@ public class DapperRepositoryTests
         var repo = CreateRepo(c, DateTimeTable);
         var sql = $"SELECT * FROM dbo.{DateTimeTable} WHERE Id = -1";
 
-        Assert.NotSame(await repo.GetAllAsync(sql), await repo.GetAllAsync(sql));
+        Assert.NotSame(await repo.GetAllAsync(sql, TestContext.Current.CancellationToken), await repo.GetAllAsync(sql, TestContext.Current.CancellationToken));
     }
 
     // ---------- Update ----------
@@ -897,10 +897,10 @@ public class DapperRepositoryTests
                 ["TimeOnlyNullable"] = new TimeSpan(20, 21, 22),
             };
 
-            var affected = await repo.UpdateAsync(updated, id, DateTimeFields);
+            var affected = await repo.UpdateAsync(updated, id, DateTimeFields, TestContext.Current.CancellationToken);
 
             Assert.Equal(1, affected);
-            AssertRowMatches(updated, await repo.GetByIdAsync(id), DateTimeFields);
+            AssertRowMatches(updated, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), DateTimeFields);
         }
         finally
         {
@@ -921,10 +921,10 @@ public class DapperRepositoryTests
             var newTime = new TimeSpan(22, 33, 44);
             var change = new CruddyRow { ["TimeSpanNotNull"] = newTime, ["DateTimeNotNull"] = new DateTime(1999, 9, 9) };
 
-            var affected = await repo.UpdateAsync(change, id, [DateTimeFields[2]]);
+            var affected = await repo.UpdateAsync(change, id, [DateTimeFields[2]], TestContext.Current.CancellationToken);
 
             Assert.Equal(1, affected);
-            var stored = (await repo.GetByIdAsync(id))!;
+            var stored = (await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken))!;
             Assert.Equal(newTime, stored["TimeSpanNotNull"]);
             Assert.Equal(original["DateTimeNotNull"], stored["DateTimeNotNull"]);
             Assert.Equal(original["TimeOnlyNullable"], stored["TimeOnlyNullable"]);
@@ -946,13 +946,13 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, DateTimeRow(true), DateTimeFields);
 
-            await repo.UpdateAsync(DateTimeRow(false), id, nullableFields);
-            var cleared = (await repo.GetByIdAsync(id))!;
+            await repo.UpdateAsync(DateTimeRow(false), id, nullableFields, TestContext.Current.CancellationToken);
+            var cleared = (await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken))!;
             Assert.All(nullableFields, f => Assert.Null(cleared[f.AliasName]));
 
             var restored = DateTimeRow(true);
-            await repo.UpdateAsync(restored, id, nullableFields);
-            AssertRowMatches(restored, await repo.GetByIdAsync(id), nullableFields);
+            await repo.UpdateAsync(restored, id, nullableFields, TestContext.Current.CancellationToken);
+            AssertRowMatches(restored, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), nullableFields);
         }
         finally
         {
@@ -975,10 +975,10 @@ public class DapperRepositoryTests
                 ["TimeOnlyNotNull"] = new TimeOnly(8, 9, 10),
             };
 
-            var affected = await repo.UpdateAsync(change, id, [DateTimeFields[0], DateTimeFields[4]]);
+            var affected = await repo.UpdateAsync(change, id, [DateTimeFields[0], DateTimeFields[4]], TestContext.Current.CancellationToken);
 
             Assert.Equal(1, affected);
-            var stored = (await repo.GetByIdAsync(id))!;
+            var stored = (await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken))!;
             Assert.Equal(new DateTime(2030, 6, 7), stored["DateTimeNotNull"]);
             Assert.Equal(new TimeSpan(8, 9, 10), stored["TimeOnlyNotNull"]);
         }
@@ -1002,10 +1002,10 @@ public class DapperRepositoryTests
             updated["StringNotNull"] = "Updated";
             updated["BoolNotNull"] = false;
 
-            var affected = await repo.UpdateAsync(updated, id, AllTypesFields);
+            var affected = await repo.UpdateAsync(updated, id, AllTypesFields, TestContext.Current.CancellationToken);
 
             Assert.Equal(1, affected);
-            AssertRowMatches(updated, await repo.GetByIdAsync(id), AllTypesFields);
+            AssertRowMatches(updated, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), AllTypesFields);
         }
         finally
         {
@@ -1024,9 +1024,9 @@ public class DapperRepositoryTests
             id = await AddRowAsync(repo, AllTypesRow(true), AllTypesFields);
             var updated = AllTypesRow(false);
 
-            await repo.UpdateAsync(updated, id, AllTypesFields);
+            await repo.UpdateAsync(updated, id, AllTypesFields, TestContext.Current.CancellationToken);
 
-            var stored = (await repo.GetByIdAsync(id))!;
+            var stored = (await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken))!;
             Assert.All(AllTypesFields.Where(f => f.IsNullable), f => Assert.Null(stored[f.AliasName]));
         }
         finally
@@ -1047,9 +1047,9 @@ public class DapperRepositoryTests
             ids.Add(await AddRowAsync(repo, AllTypesRow(false), AllTypesFields));
             ids.Add(await AddRowAsync(repo, untouched, AllTypesFields));
 
-            await repo.UpdateAsync(AllTypesRow(true), ids[0], AllTypesFields);
+            await repo.UpdateAsync(AllTypesRow(true), ids[0], AllTypesFields, TestContext.Current.CancellationToken);
 
-            AssertRowMatches(untouched, await repo.GetByIdAsync(ids[1]), AllTypesFields);
+            AssertRowMatches(untouched, await repo.GetByIdAsync(ids[1], "*", TestContext.Current.CancellationToken), AllTypesFields);
         }
         finally
         {
@@ -1062,7 +1062,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        var affected = await CreateRepo(c, AllTypesTable).UpdateAsync(AllTypesRow(true), -1, AllTypesFields);
+        var affected = await CreateRepo(c, AllTypesTable).UpdateAsync(AllTypesRow(true), -1, AllTypesFields, TestContext.Current.CancellationToken);
 
         Assert.Equal(0, affected);
     }
@@ -1078,10 +1078,10 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, original, DateTimeFields);
 
-            var affected = await repo.UpdateAsync(DateTimeRow(false), id, []);
+            var affected = await repo.UpdateAsync(DateTimeRow(false), id, [], TestContext.Current.CancellationToken);
 
             Assert.Equal(0, affected);
-            AssertRowMatches(original, await repo.GetByIdAsync(id), DateTimeFields);
+            AssertRowMatches(original, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), DateTimeFields);
         }
         finally
         {
@@ -1094,7 +1094,7 @@ public class DapperRepositoryTests
     {
         await using var c = await OpenConnectionAsync();
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() => CreateRepo(c, DateTimeTable).UpdateAsync(null!, 1, DateTimeFields));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => CreateRepo(c, DateTimeTable).UpdateAsync(null!, 1, DateTimeFields, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -1110,9 +1110,9 @@ public class DapperRepositoryTests
             var invalid = AllTypesRow(false);
             invalid["StringNotNull"] = null;
 
-            await Assert.ThrowsAnyAsync<SqlException>(() => repo.UpdateAsync(invalid, id, AllTypesFields));
+            await Assert.ThrowsAnyAsync<SqlException>(() => repo.UpdateAsync(invalid, id, AllTypesFields, TestContext.Current.CancellationToken));
 
-            AssertRowMatches(original, await repo.GetByIdAsync(id), AllTypesFields);
+            AssertRowMatches(original, await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken), AllTypesFields);
         }
         finally
         {
@@ -1131,11 +1131,11 @@ public class DapperRepositoryTests
         try
         {
             id = await AddRowAsync(repo, DateTimeRow(true), DateTimeFields);
-            Assert.NotNull(await repo.GetByIdAsync(id));
+            Assert.NotNull(await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken));
 
-            await repo.DeleteAsync(id);
+            await repo.DeleteAsync(id, TestContext.Current.CancellationToken);
 
-            Assert.Null(await repo.GetByIdAsync(id));
+            Assert.Null(await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken));
         }
         finally
         {
@@ -1153,9 +1153,9 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, AllTypesRow(true), AllTypesFields);
 
-            await repo.DeleteAsync(id);
+            await repo.DeleteAsync(id, TestContext.Current.CancellationToken);
 
-            Assert.Null(await repo.GetByIdAsync(id));
+            Assert.Null(await repo.GetByIdAsync(id, "*", TestContext.Current.CancellationToken));
         }
         finally
         {
@@ -1176,11 +1176,11 @@ public class DapperRepositoryTests
             ids.Add(await AddRowAsync(repo, kept, AllTypesFields));
             var before = await CountRowsAsync(c, AllTypesTable);
 
-            await repo.DeleteAsync(ids[0]);
+            await repo.DeleteAsync(ids[0], TestContext.Current.CancellationToken);
 
             Assert.Equal(before - 1, await CountRowsAsync(c, AllTypesTable));
-            Assert.Null(await repo.GetByIdAsync(ids[0]));
-            AssertRowMatches(kept, await repo.GetByIdAsync(ids[1]), AllTypesFields);
+            Assert.Null(await repo.GetByIdAsync(ids[0], "*", TestContext.Current.CancellationToken));
+            AssertRowMatches(kept, await repo.GetByIdAsync(ids[1], "*", TestContext.Current.CancellationToken), AllTypesFields);
         }
         finally
         {
@@ -1194,7 +1194,7 @@ public class DapperRepositoryTests
         await using var c = await OpenConnectionAsync();
         var before = await CountRowsAsync(c, DateTimeTable);
 
-        var exception = await Record.ExceptionAsync(() => CreateRepo(c, DateTimeTable).DeleteAsync(-1));
+        var exception = await Record.ExceptionAsync(() => CreateRepo(c, DateTimeTable).DeleteAsync(-1, TestContext.Current.CancellationToken));
 
         Assert.Null(exception);
         Assert.Equal(before, await CountRowsAsync(c, DateTimeTable));
@@ -1209,9 +1209,9 @@ public class DapperRepositoryTests
         try
         {
             id = await AddRowAsync(repo, DateTimeRow(false), DateTimeFields);
-            await repo.DeleteAsync(id);
+            await repo.DeleteAsync(id, TestContext.Current.CancellationToken);
 
-            var exception = await Record.ExceptionAsync(() => repo.DeleteAsync(id));
+            var exception = await Record.ExceptionAsync(() => repo.DeleteAsync(id, TestContext.Current.CancellationToken));
 
             Assert.Null(exception);
         }
@@ -1239,7 +1239,7 @@ public class DapperRepositoryTests
             ids.Add(await AddRowAsync(repo, rowB, AllTypesFields));
             ids.Add(await AddRowAsync(repo, rowA, AllTypesFields));
 
-            var options = await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", $"dbo.{AllTypesTable}", "Id", "StringNotNull"));
+            var options = await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", $"dbo.{AllTypesTable}", "Id", "StringNotNull"), TestContext.Current.CancellationToken);
 
             var mine = options.Where(o => ((string)o.Display!).StartsWith(prefix)).ToList();
             Assert.Equal(2, mine.Count);
@@ -1268,7 +1268,7 @@ public class DapperRepositoryTests
                 ids.Add(await AddRowAsync(repo, row, AllTypesFields));
             }
 
-            var options = await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", $"dbo.{AllTypesTable}", "Id", "StringNotNull"));
+            var options = await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", $"dbo.{AllTypesTable}", "Id", "StringNotNull"), TestContext.Current.CancellationToken);
 
             var mine = options.Select(o => (string)o.Display!).Where(d => d.StartsWith(prefix)).ToList();
             Assert.Equal([prefix + "1", prefix + "2", prefix + "3"], mine);
@@ -1290,7 +1290,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, row, DateTimeFields);
 
-            var options = await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", $"dbo.{DateTimeTable}", "Id", "TimeSpanNotNull"));
+            var options = await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", $"dbo.{DateTimeTable}", "Id", "TimeSpanNotNull"), TestContext.Current.CancellationToken);
 
             var option = Assert.Single(options, o => (int)o.Id! == id);
             Assert.Equal(new TimeSpan(1, 2, 3), option.Display);
@@ -1311,7 +1311,7 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, AllTypesRow(false), AllTypesFields);
 
-            var options = await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", $"dbo.{AllTypesTable}", "Id", "StringNullable"));
+            var options = await repo.GetFKeyOptionsAsync(new FKeyInfo("FK", $"dbo.{AllTypesTable}", "Id", "StringNullable"), TestContext.Current.CancellationToken);
 
             Assert.Null(Assert.Single(options, o => (int)o.Id! == id).Display);
         }
@@ -1331,11 +1331,11 @@ public class DapperRepositoryTests
         {
             id = await AddRowAsync(repo, AllTypesRow(false), AllTypesFields);
             var info = new FKeyInfo("FK", $"dbo.{AllTypesTable}", "Id", "StringNotNull");
-            Assert.Contains(await repo.GetFKeyOptionsAsync(info), o => (int)o.Id! == id);
+            Assert.Contains(await repo.GetFKeyOptionsAsync(info, TestContext.Current.CancellationToken), o => (int)o.Id! == id);
 
-            await repo.DeleteAsync(id);
+            await repo.DeleteAsync(id, TestContext.Current.CancellationToken);
 
-            Assert.DoesNotContain(await repo.GetFKeyOptionsAsync(info), o => (int)o.Id! == id);
+            Assert.DoesNotContain(await repo.GetFKeyOptionsAsync(info, TestContext.Current.CancellationToken), o => (int)o.Id! == id);
         }
         finally
         {
