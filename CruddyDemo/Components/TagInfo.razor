@@ -1,0 +1,16 @@
+﻿<p>
+    <small>
+        <small>
+            <b>@TagName tag:</b>
+            &lt;@TagName @TagAttribs /&gt;
+        </small>
+    </small>
+</p>
+
+@code {
+    [Parameter]
+    public string TagName { get; set; } = "TagName not specified";
+
+    [Parameter]
+    public string TagAttribs { get; set; } = "Tag attributes not specified";
+}

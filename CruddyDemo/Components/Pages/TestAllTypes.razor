@@ -2,9 +2,8 @@
 @inject Microsoft.Data.SqlClient.SqlConnection dbConnection
 
 <h3>Table TestAllTypes - The most used datatypes</h3>
+<TagInfo TagName="Cruddy" TagAttribs='TableName="TestAllTypes" AllowCrud="true" DbConnection="dbConnection"' />
 
 <Cruddy TableName="TestAllTypes" AllowCrud="true" DbConnection="dbConnection" />
 
-@code {
-
-}
+@code {}

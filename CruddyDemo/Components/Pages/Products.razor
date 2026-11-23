@@ -4,12 +4,12 @@
 <h3>Table Products</h3>
 
 <h4>Simple as possible</h4>
+<TagInfo TagName="Cruddy" TagAttribs='TableName="Products" DbConnection="dbConnection" AllowDetails="true"' />
 <Cruddy TableName="Products" DbConnection="dbConnection" AllowDetails="true" />
 
 <br />
 <h4>Distinct="true"</h4>
+<TagInfo TagName="Cruddy" TagAttribs='TableName="Products" TableColumns="Name" OrderBy="Name" Distinct="true" DbConnection="dbConnection"' />
 <Cruddy TableName="Products" TableColumns="Name" OrderBy="Name" Distinct="true" DbConnection="dbConnection" />
 
-@code {
-
-}
+@code {}

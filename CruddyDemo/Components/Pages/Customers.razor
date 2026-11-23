@@ -3,13 +3,13 @@
 
 <h3>Table Customers</h3>
 
-<h4>TableColumns="*" HideKeyColumn="true"</h4>
+<h4>TableColumns defaults to "*" (all!) when not specified</h4>
+<TagInfo TagName="Cruddy" TagAttribs='TableName="Customers" AllowCrud="true" ReloadPageAfterChange="true" DbConnection="dbConnection" HideKeyColumn="true"' />
 <Cruddy TableName="Customers" AllowCrud="true" ReloadPageAfterChange="true" DbConnection="dbConnection" HideKeyColumn="true" />
 
 <br />
 <h4>Columns specified in parameter TableColumns</h4>
-<Cruddy TableName="Customers" TableColumns="Id, Vip, Name, Email, Phone" NameUx="Name" AllowCrud="true" DbConnection="dbConnection" />
+<TagInfo TagName="Cruddy" TagAttribs='TableName="Customers" TableColumns="Id, Vip, Name, Email, Phone" NameUx="Name" AllowCrud="true" ReloadPageAfterChange="true" DbConnection="dbConnection"' />
+<Cruddy TableName="Customers" TableColumns="Id, Vip, Name, Email, Phone" NameUx="Name" AllowCrud="true" ReloadPageAfterChange="true" DbConnection="dbConnection" />
 
-@code {
-
-}
+@code {}

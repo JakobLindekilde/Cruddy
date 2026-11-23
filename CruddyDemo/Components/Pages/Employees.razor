@@ -4,12 +4,12 @@
 <h3>Table Employees</h3>
 
 <h4>Employees with salary > 45000</h4>
+<TagInfo TagName="Cruddy" TagAttribs='TableName="Employees" TableColumns="Id, Name, Salary" Where="Salary > 45000" DbConnection="dbConnection"' />
 <Cruddy TableName="Employees" TableColumns="Id, Name, Salary" Where="Salary > 45000" DbConnection="dbConnection" />
 
 <br />
 <h4>All employees</h4>
+<TagInfo TagName="Cruddy" TagAttribs='TableName="Employees" TableColumns="Id, Name, Salary" AllowDetails="true" DbConnection="dbConnection"' />
 <Cruddy TableName="Employees" TableColumns="Id, Name, Salary" AllowDetails="true" DbConnection="dbConnection" />
 
-@code {
-
-}
+@code {}

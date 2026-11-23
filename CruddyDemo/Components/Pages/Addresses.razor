@@ -2,9 +2,8 @@
 @inject Microsoft.Data.SqlClient.SqlConnection dbConnection
 
 <h3>Table Addresses</h3>
+<TagInfo TagName="Cruddy" TagAttribs='"TableName=" Addresses" TableColumns="Id, CustomerId, Town, Street, StreetNo, ZipCode, AddressType" AllowCrud="true" DbConnection="dbConnection" FKeys="CustomerId"' />
 
 <Cruddy TableName="Addresses" TableColumns="Id, CustomerId, Town, Street, StreetNo, ZipCode, AddressType" AllowCrud="true" DbConnection="dbConnection" FKeys="CustomerId" />
 
-@code {
-
-}
+@code {}
