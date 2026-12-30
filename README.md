@@ -6,6 +6,10 @@ I wanted to be able to use it with any class or record. It had to use Dapper for
 NOTE: See also the twin component CruddyModel that uses a model class: 
 https://github.com/JakobLindekilde/Cruddy
 
+## News
+
+- Stable version 1 is released on NuGet.org. See https://www.nuget.org/packages/Lindekilde.Blazor.Cruddy/
+
 ## Overview
 
 - Cruddy is an ASP.NET Blazor component that does CRUD operations on any table in any database
@@ -24,12 +28,6 @@ Please follow normal/typical coding standards and include tests for changes and 
 
 Please run the tests locally: You need to set up a local database with the provided SQL script. 
 Else the database tests will not be run. I have not set up a test database in GitHub Actions yet.
-
-## Roadmap for version 1
-
-- Date for version 1: Before end of 2026
-- Get stable and usable for production
-- Make final NuGet package (beta prerelease is available on nuget.org now)
 
 ## Examples 
 Note: There are more examples in the CruddyDemo project.
